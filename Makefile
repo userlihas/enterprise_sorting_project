@@ -15,6 +15,7 @@ PAR_BUBBLE_SRC = $(SRCDIR)/parallel_bubble.c
 SEQ_MERGE_SRC = $(SRCDIR)/sequential_merge.c
 PAR_MERGE_SRC = $(SRCDIR)/parallel_merge.c
 BENCHMARK_SRC = $(SRCDIR)/benchmark.c
+ADVANCED_BENCHMARK_SRC = $(SRCDIR)/advanced_benchmark.c
 
 # object files
 UTILS_OBJ = utils.o
@@ -30,9 +31,10 @@ PAR_BUBBLE = par_bubble
 SEQ_MERGE = seq_merge
 PAR_MERGE = par_merge
 BENCHMARK = benchmark
+ADVANCED_BENCHMARK = advanced_benchmark
 
 # default target
-all: $(SEQ_BUBBLE) $(PAR_BUBBLE) $(SEQ_MERGE) $(PAR_MERGE) $(BENCHMARK)
+all: $(SEQ_BUBBLE) $(PAR_BUBBLE) $(SEQ_MERGE) $(PAR_MERGE) $(BENCHMARK) $(ADVANCED_BENCHMARK)
 
 # utils object file
 $(UTILS_OBJ): $(UTILS_SRC) $(INCDIR)/utils.h
@@ -73,6 +75,12 @@ $(BENCHMARK): $(BENCHMARK_SRC) $(UTILS_OBJ) $(SEQ_BUBBLE_LIB_OBJ) $(PAR_BUBBLE_L
 		$(SEQ_BUBBLE_LIB_OBJ) $(PAR_BUBBLE_LIB_OBJ) \
 		$(SEQ_MERGE_LIB_OBJ) $(PAR_MERGE_LIB_OBJ) -o $(BENCHMARK) $(LDFLAGS)
 
+# advanced benchmark suite (for comprehensive evaluation)
+$(ADVANCED_BENCHMARK): $(ADVANCED_BENCHMARK_SRC) $(UTILS_OBJ) $(SEQ_BUBBLE_LIB_OBJ) $(PAR_BUBBLE_LIB_OBJ) $(SEQ_MERGE_LIB_OBJ) $(PAR_MERGE_LIB_OBJ)
+	$(CC) $(CFLAGS) $(ADVANCED_BENCHMARK_SRC) $(UTILS_OBJ) \
+		$(SEQ_BUBBLE_LIB_OBJ) $(PAR_BUBBLE_LIB_OBJ) \
+		$(SEQ_MERGE_LIB_OBJ) $(PAR_MERGE_LIB_OBJ) -o $(ADVANCED_BENCHMARK) $(LDFLAGS)
+
 # run individual tests
 test-seq-bubble: $(SEQ_BUBBLE)
 	./$(SEQ_BUBBLE) 10000
@@ -90,12 +98,16 @@ test-par-merge: $(PAR_MERGE)
 test-benchmark: $(BENCHMARK)
 	./$(BENCHMARK)
 
+# run advanced benchmark (recommended for coursework)
+test-advanced: $(ADVANCED_BENCHMARK)
+	./$(ADVANCED_BENCHMARK)
+
 # run all tests
 test: test-seq-bubble test-par-bubble test-seq-merge test-par-merge
 
 # clean build artifacts
 clean:
-	rm -f $(UTILS_OBJ) $(SEQ_BUBBLE) $(PAR_BUBBLE) $(SEQ_MERGE) $(PAR_MERGE) $(BENCHMARK)
+	rm -f $(UTILS_OBJ) $(SEQ_BUBBLE) $(PAR_BUBBLE) $(SEQ_MERGE) $(PAR_MERGE) $(BENCHMARK) $(ADVANCED_BENCHMARK)
 	rm -f *.o $(SEQ_BUBBLE_LIB_OBJ) $(PAR_BUBBLE_LIB_OBJ) $(SEQ_MERGE_LIB_OBJ) $(PAR_MERGE_LIB_OBJ)
 
 # rebuild everything
@@ -109,13 +121,15 @@ help:
 	@echo "make clean        - Remove all build artifacts"
 	@echo "make rebuild      - Clean and rebuild"
 	@echo "make test         - Run all individual tests"
-	@echo "make test-benchmark - Run comprehensive benchmark"
+	@echo "make test-benchmark - Run standard benchmark"
+	@echo "make test-advanced  - Run advanced benchmark (RECOMMENDED)"
 	@echo ""
 	@echo "Individual executables:"
 	@echo "  ./seq_bubble [size]           - Run sequential bubble sort"
 	@echo "  ./par_bubble [size] [threads] - Run parallel bubble sort"
 	@echo "  ./seq_merge [size]            - Run sequential merge sort"
 	@echo "  ./par_merge [size] [threads]  - Run parallel merge sort"
-	@echo "  ./benchmark                   - Run full benchmark suite"
+	@echo "  ./benchmark                   - Run standard benchmark suite"
+	@echo "  ./advanced_benchmark          - Run comprehensive benchmark suite"
 
-.PHONY: all clean rebuild test test-seq-bubble test-par-bubble test-seq-merge test-par-merge test-benchmark help
+.PHONY: all clean rebuild test test-seq-bubble test-par-bubble test-seq-merge test-par-merge test-benchmark test-advanced help
